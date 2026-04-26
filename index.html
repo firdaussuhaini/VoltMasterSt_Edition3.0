@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOLTMASTER PRO v2.1 | PROFESSIONAL EDITION</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root { --bg:#020617; --card:#111827; --accent:#22c55e; --text:#94a3b8; --border:#334155; --pro:#f59e0b; --err:#ef4444; }
+body{margin:0;font-family: Arial, sans-serif;background:var(--bg);color:white;padding-bottom:50px;}
+header{text-align:center;padding:25px;background:#0f172a;border-bottom:4px solid var(--pro);}
+header h1 { margin: 0; font-size: 1.5rem; letter-spacing: 1px; }
+header p { margin: 5px 0 0 0; color: var(--pro); font-weight: bold; font-size: 0.8rem; text-transform: uppercase;}
+.container{max-width:1100px;margin:auto;padding:10px;}
+.card{background:var(--card);padding:15px;border-radius:12px;margin-top:15px;border:1px solid var(--border);}
+h3{margin-top:0;color:var(--accent);font-size:1rem;border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:10px;}
+.grid{display:grid;grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));gap:10px;margin-bottom:10px;}
+input,select{width:100%;padding:8px;background:#0f172a;color:white;border:1px solid var(--border);border-radius:4px;box-sizing: border-box;font-size:0.85rem;}
+button{width:100%;padding:15px;margin-top:15px;background:var(--accent);border:none;font-weight:bold;cursor:pointer;border-radius:4px;font-size:1rem;color:#020617;}
+.result{white-space:pre-wrap;margin-top:20px;background:#000;padding:25px;display:none;border-radius:8px;font-family: 'Courier New', monospace;font-size:0.85rem;border:1px solid var(--accent);line-height:1.4;}
+label{font-size:0.7rem;color:var(--text);display:block;margin-bottom:3px;}
+.settings-panel { background: #1e293b; padding: 15px; border-radius: 8px; border-left: 4px solid var(--pro); margin-top: 15px; }
+.ac-group { border: 1px dashed var(--border); padding: 8px; border-radius: 4px; margin-top: 5px; }
+.badge { background: var(--pro); color: #000; padding: 2px 6px; border-radius: 3px; font-size: 0.6rem; vertical-align: middle; margin-left: 10px; }
+.validation-msg { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--err); color: var(--err); padding: 10px; border-radius: 6px; margin-top: 15px; display: none; font-size: 0.8rem; }
+.save-notif { font-size: 0.7rem; color: var(--accent); text-align: right; margin-top: 5px; opacity: 0; transition: 0.5s; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>VOLTMASTER PRO <span class="badge">v2.1 ULTIMATE</span></h1>
+    <p>Engineering Compliance & Pricing Suite</p>
+</header>
+
+<div class="container">
+    <div id="saveStatus" class="save-notif">Draft Autosaved</div>
+    
+    <div class="card">
+        <h3>1. Project & Branding</h3>
+        <div class="grid">
+            <div><label>Company Name</label><input id="compName" placeholder="Volt Solutions Sdn Bhd" type="text" oninput="saveDraft()"></div>
+            <div><label>Prepared By</label><input id="prepBy" value="Firdaus" type="text" oninput="saveDraft()"></div>
+            <div><label>Project Ref</label><input id="projRef" placeholder="PROJ/2026/001" type="text" oninput="saveDraft()"></div>
+        </div>
+    </div>
+
+    <div class="settings-panel">
+        <h3 style="color:var(--pro); border-color:var(--pro)">Pro Setting: Dynamic Pricing (RM)</h3>
+        <div class="grid">
+            <div><label>Light/Fan/Exhaust Pt</label><input id="rateL" value="85" type="number" oninput="saveDraft()"></div>
+            <div><label>Socket Point</label><input id="rateS" value="160" type="number" oninput="saveDraft()"></div>
+            <div><label>Aircond Point</label><input id="rateAC" value="250" type="number" oninput="saveDraft()"></div>
+            <div><label>Water Heater Pt</label><input id="rateWH" value="280" type="number" oninput="saveDraft()"></div>
+            <div><label>Outdoor Light Pt</label><input id="rateOL" value="120" type="number" oninput="saveDraft()"></div>
+            <div><label>DB Base Rate</label><input id="rateDB" value="650" type="number" oninput="saveDraft()"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>2. System Configuration</h3>
+        <div class="grid">
+            <div><label>Supply System</label><select id="phaseType" onchange="validateInput(); saveDraft()"><option value="1">1-Phase (230V)</option><option value="3">3-Phase (400V)</option></select></div>
+            <div><label>Diversity (DF)</label><input id="pDF" value="Auto" disabled style="background:#0f172a; color:var(--pro); font-weight:bold;"></div>
+            <div><label>Power Factor</label><input id="pPF" value="0.85" step="0.05" type="number" oninput="saveDraft()"></div>
+            <div><label>Wiring Style</label><select id="wireStyle" onchange="saveDraft()"><option value="conduit">High Impact Conduit (ST Std)</option><option value="concealed">Concealed Wiring</option><option value="trunking">Steel Trunking</option></select></div>
+        </div>
+        <div class="grid">
+            <div><label>DB Enclosure Type</label><select id="dbMat" onchange="saveDraft()"><option value="Metal">Metal (Recommended)</option><option value="PVC">PVC (Internal Only)</option></select></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>3. Load Quantities</h3>
+        <div class="grid">
+            <div><label>Lighting</label><input id="qL" value="10" type="number" oninput="validateInput(); saveDraft()"></div>
+            <div><label>Ceiling Fan</label><input id="qF" value="5" type="number" oninput="validateInput(); saveDraft()"></div>
+            <div><label>Exhaust Fan</label><input id="qEF" value="2" type="number" oninput="validateInput(); saveDraft()"></div>
+            <div><label>Socket Pts</label><input id="qS" value="12" type="number" oninput="validateInput(); saveDraft()"></div>
+            <div><label>Water Heater</label><input id="qWH" value="1" type="number" oninput="validateInput(); saveDraft()"></div>
+            <div><label>Outdoor Light</label><input id="qOL" value="2" type="number" oninput="validateInput(); saveDraft()"></div>
+        </div>
+        <div class="grid">
+            <div class="ac-group"><label>AC 1 (HP)</label><input id="hp1" value="1.0" step="0.5" type="number" oninput="validateInput(); saveDraft()"><label>Qty</label><input id="qty1" value="1" type="number" oninput="validateInput(); saveDraft()"></div>
+            <div class="ac-group"><label>AC 2 (HP)</label><input id="hp2" value="1.5" step="0.5" type="number" oninput="validateInput(); saveDraft()"><label>Qty</label><input id="qty2" value="0" type="number" oninput="validateInput(); saveDraft()"></div>
+            <div class="ac-group"><label>AC 3 (HP)</label><input id="hp3" value="2.5" step="0.5" type="number" oninput="validateInput(); saveDraft()"><label>Qty</label><input id="qty3" value="0" type="number" oninput="validateInput(); saveDraft()"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>4. Technical Parameters</h3>
+        <div class="grid">
+            <div><label>Light (W)</label><input id="wL" value="15" type="number" oninput="saveDraft()"></div>
+            <div><label>Fan (W)</label><input id="wF" value="75" type="number" oninput="saveDraft()"></div>
+            <div><label>Exhaust (W)</label><input id="wEF" value="40" type="number" oninput="saveDraft()"></div>
+            <div><label>Outdoor (W)</label><input id="wOL" value="30" type="number" oninput="saveDraft()"></div>
+            <div><label>Heater (W)</label><input id="wWH" value="3000" type="number" oninput="saveDraft()"></div>
+            <div><label>Max. Length (m)</label><input id="cLen" value="30" type="number" oninput="validateInput(); saveDraft()"></div>
+        </div>
+        <div class="grid">
+            <div><label>Socket Mode (SSO)</label><select id="pS" onchange="saveDraft()"><option value="2">Radial (max 2-3 pts / 4mm²)</option><option value="10">Ring (max 10 pts / 2.5mm²)</option></select></div>
+        </div>
+
+        <div id="vMsg" class="validation-msg"></div>
+
+        <button id="genBtn" onclick="calc()">GENERATE FULL SPEC REPORT</button>
+        <div id="out" class="result"></div>
+        <button id="pdfBtn" style="background:#334155;color:white;display:none;margin-top:10px;" onclick="pdf()">EXPORT COMPLIANCE PDF</button>
+    </div>
+</div>
+
+<script>
+const breakers = [20, 32, 40, 63, 80, 100, 125, 160, 200];
+const mvAM = { "1.5": 29, "2.5": 18, "4.0": 11, "6.0": 7.3, "10.0": 4.4, "16.0": 2.8, "25.0": 1.8, "35.0": 1.35, "50.0": 0.93, "70.0": 0.70 };
+
+// Auto-load draft
+window.onload = () => {
+    const saved = localStorage.getItem('vMaster_Draft');
+    if(saved) {
+        const d = JSON.parse(saved);
+        Object.keys(d).forEach(k => { if(document.getElementById(k)) document.getElementById(k).value = d[k]; });
+    }
+};
+
+function saveDraft() {
+    const data = {};
+    document.querySelectorAll('input, select').forEach(el => { if(el.id && el.id !== 'pDF') data[el.id] = el.value; });
+    localStorage.setItem('vMaster_Draft', JSON.stringify(data));
+    const s = document.getElementById('saveStatus');
+    s.style.opacity = 1; setTimeout(() => s.style.opacity = 0, 1000);
+}
+
+function getRecSize(cableSize, mode) {
+    if (mode === 'concealed') return "N/A (Concealed)";
+    if (mode === 'conduit') {
+        if (cableSize <= 2.5) return "20mm PVC Conduit (High Impact)";
+        if (cableSize <= 6.0) return "25mm PVC Conduit (High Impact)";
+        return "32mm PVC Conduit (High Impact)";
+    } else {
+        if (cableSize <= 4.0) return "1\" x 2\" PVC/Steel Trunking";
+        return "2\" x 3\" PVC/Steel Trunking";
+    }
+}
+
+function getACSpecs(hp) {
+    if (hp <= 1.5) return { mcb: "16A", cable: "2.5mm²", val: 2.5 };
+    if (hp <= 2.5) return { mcb: "20A", cable: "4.0mm²", val: 4.0 };
+    return { mcb: "32A", cable: "6.0mm²", val: 6.0 };
+}
+
+function validateInput() {
+    const vMsg = document.getElementById('vMsg');
+    let err = [];
+    if(parseFloat(document.getElementById('cLen').value) > 70) err.push("Cable > 70m: High Voltage Drop Risk.");
+    vMsg.style.display = err.length > 0 ? "block" : "none";
+    vMsg.innerHTML = err.length > 0 ? "<b>⚠️ WARNING:</b><br>" + err.map(e => "• " + e).join("<br>") : "";
+}
+
+function calc() {
+    try {
+        const getV = (id) => {
+            const el = document.getElementById(id);
+            return el ? (isNaN(parseFloat(el.value)) ? el.value : parseFloat(el.value)) : 0;
+        };
+
+        const phase = getV('phaseType');
+        const wStyle = document.getElementById('wireStyle').value;
+        const dbMaterial = document.getElementById('dbMat').value;
+        const len = getV('cLen'), pf = getV('pPF');
+        const dStr = new Date().toLocaleDateString('en-GB');
+        
+        let ccts = [];
+        // Add Loads with Diversity Logic
+        if(getV('qL') > 0) ccts.push({label: "Lighting", qty: getV('qL'), w: getV('wL'), mcb: "6A", cable: "1.5mm²", df: 0.66, ptsPer: 10});
+        if(getV('qF') > 0) ccts.push({label: "Ceiling Fan", qty: getV('qF'), w: getV('wF'), mcb: "10A", cable: "1.5mm²", df: 0.66, ptsPer: 10});
+        if(getV('qEF') > 0) ccts.push({label: "Exhaust Fan", qty: getV('qEF'), w: getV('wEF'), mcb: "6A", cable: "1.5mm²", df: 1.0, ptsPer: 10}); // Continuous
+        if(getV('qOL') > 0) ccts.push({label: "Outdoor Ltg", qty: getV('qOL'), w: getV('wOL'), mcb: "6A", cable: "1.5mm²", df: 0.66, ptsPer: 10, rcd: "30mA"});
+        
+        if(getV('qS') > 0) {
+            const mode = getV('pS'); const cQty = Math.ceil(getV('qS') / mode);
+            for(let i=0; i<cQty; i++) ccts.push({label: `SSO Circuit ${i+1}`, qty: 1, w: mode==10?7360:4600, mcb: mode==10?"32A (Ring)":"20A (Radial)", cable: mode==10?"2.5mm²":"4.0mm²", df: i==0?1.0:0.4, ptsPer: 1});
+        }
+
+        let fixedLoads = [];
+        if(getV('qWH') > 0) for(let i=0; i<getV('qWH'); i++) fixedLoads.push({label: "Water Heater", w: getV('wWH'), mcb: "20A", cable: "4.0mm²", rcd: "10mA"});
+        for(let i=1; i<=3; i++){
+            let h = getV('hp'+i), q = getV('qty'+i);
+            if(q > 0){ let s = getACSpecs(h); for(let j=0; j<q; j++) fixedLoads.push({label: `${h}HP AC`, w: h*746, mcb: s.mcb, cable: s.cable}); }
+        }
+        fixedLoads.sort((a,b) => b.w - a.w).forEach((item, idx) => { item.df = idx < 2 ? 1.0 : 0.25; item.qty=1; ccts.push(item); });
+
+        let TCL = 0, MD = 0, phaseSched = "", rL = 0, yL = 0, bL = 0;
+        ccts.forEach((c, i) => {
+            const l = c.qty * (c.w || 0); const mdL = l * (c.df || 0);
+            TCL += l; MD += mdL;
+            let p = "N/A";
+            if(phase == "3"){
+                const phs = ["Red", "Yellow", "Blue"]; p = phs[i % 3];
+                if(p=="Red") rL += mdL; else if(p=="Yellow") yL += mdL; else bL += mdL;
+            }
+            phaseSched += `Litar ${i+1}: ${c.label.padEnd(18)} | MCB: ${c.mcb.padEnd(10)} | Fasa: ${p}\n`;
+        });
+
+        const Ib = MD / ((phase == "1" ? 230 : 1.732 * 400) * pf);
+        let mainS = breakers.find(b => b >= Ib * 1.1) || 125;
+        if(phase == "1") mainS = Math.max(32, Math.min(63, mainS)); else mainS = Math.max(40, mainS);
+        
+        const mainCab = (mainS <= 32) ? 6 : (mainS <= 40) ? 10 : (mainS <= 63) ? 16 : 25;
+        const earthCab = mainCab <= 16 ? mainCab : 16;
+        const vD = ((mvAM[mainCab.toFixed(1)] || 1.35) * (Ib/phase) * len) / (phase == "1" ? 2300 : 4000);
+        
+        document.getElementById('pDF').value = (MD / (TCL||1)).toFixed(2);
+        const totalW = Math.ceil(ccts.length * 1.25);
+        const dbSize = totalW <= 8 ? "8-Way" : totalW <= 12 ? "12-Way" : totalW <= 24 ? "24-Way" : "36-Way";
+        const totalRM = ((getV('qL')+getV('qF')+getV('qEF'))*getV('rateL')) + (getV('qS')*getV('rateS')) + (getV('qWH')*getV('rateWH')) + getV('rateDB');
+
+        const report = `============================================================
+              ${(getV('compName') || "VOLTMASTER SOLUTIONS").toUpperCase()}
+              ST COMPLIANCE TECHNICAL REPORT (MS 1979)
+============================================================
+REF NO        : ${getV('projRef') || "PROJ-NEW"}
+PREPARED BY   : ${getV('prepBy')}
+DATE          : ${dStr}
+SYSTEM        : ${phase}-PHASE | PF: ${pf} | WIRING: ${wStyle.toUpperCase()}
+------------------------------------------------------------
+[1. PHASE LOADING SCHEDULE / JADUAL BEBAN]
+------------------------------------------------------------
+${phaseSched}
+------------------------------------------------------------
+[2. DB & PROTECTION DETAILS]
+------------------------------------------------------------
+Papan Agihan (DB)  : ${dbSize} ${(phase == "1") ? 'SPN' : 'TPN'} ${dbMaterial}
+Main Switch        : ${mainS}A (Min. 6kA Rated)
+Expansion Advice   : Cadangan ${breakers[breakers.indexOf(mainS)+1] || mainS}A (Future Spare)
+Kabel Incoming     : ${mainCab}mm² (Cu/PVC)
+Kabel Bumi (Earth) : ${earthCab}mm² (MS 1979 Compliance)
+RCD Utama          : ${mainS}A / 100mA (Type A)
+Safety RCD         : 30mA (Outdoor) | 10mA (Heater)
+RCD Advice         : ${ccts.length > 15 ? 'PENGASINGAN RCD (DUAL RCD) DIGALAKKAN' : 'Normal'}
+Phase Balance      : ${phase==3 ? `R:${(rL/230).toFixed(1)}A | Y:${(yL/230).toFixed(1)}A | B:${(bL/230).toFixed(1)}A` : 'N/A'}
+
+[3. DESIGN SUMMARY]
+------------------------------------------------------------
+Total Load (TCL)   : ${(TCL/1000).toFixed(2)} kW
+Max Demand (MD)    : ${(MD/1000).toFixed(2)} kW
+Design Current (Ib): ${Ib.toFixed(2)} Amps
+Voltage Drop       : ${vD.toFixed(2)}% (${vD <= 4 ? 'PASSED' : 'FAILED'})
+
+[4. ESTIMATED COMMERCIALS]
+------------------------------------------------------------
+ESTIMATED TOTAL: RM ${totalRM.toLocaleString(undefined, {minimumFractionDigits: 2})}
+
+*EXHAUST FAN:* Continuous Run Mode Applied (100% Load).
+*DISCLAIMER:* Harga pendawaian sahaja (Tidak termasuk fitting).
+
+[5. PROFESSIONAL DISCLAIMER]
+------------------------------------------------------------
+Laporan ini adalah draf reka bentuk berdasarkan MS 1979 & 
+Garis Panduan ST. Pengesahan akhir MESTILAH dibuat oleh 
+Orang Kompeten sebelum pemasangan.
+============================================================`;
+
+        document.getElementById('out').style.display = "block";
+        document.getElementById('out').innerText = report;
+        document.getElementById('pdfBtn').style.display = "block";
+    } catch (e) { alert("Logic Error: " + e.message); }
+}
+
+async function pdf() {
+    const { jsPDF } = window.jspdf;
+    let doc = new jsPDF('p', 'mm', 'a4');
+    const lines = doc.splitTextToSize(document.getElementById('out').innerText, 180);
+    let y = 20;
+    lines.forEach(line => {
+        if (y > 280) { doc.addPage(); y = 20; }
+        doc.setFont("courier", "bold"); doc.setFontSize(9);
+        doc.text(line, 15, y); y += 5.5;
+    });
+    doc.save(`VoltMaster_Report_${new Date().getTime()}.pdf`);
+}
+</script>
+</body>
+</html>
